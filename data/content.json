@@ -1,0 +1,28 @@
+{
+  "cv": {
+    "filename": "CV_1784906117250_Anusha_Sewwandi_QA_CV.pdf",
+    "originalName": "Anusha_Sewwandi_QA_CV.pdf",
+    "url": "/uploads/cv/CV_1784906117250_Anusha_Sewwandi_QA_CV.pdf",
+    "updatedAt": "2026-07-24T15:15:17.264Z"
+  },
+  "certifications": [
+    {
+      "id": "5fb9ba35-ca5b-4769-8491-8d98f67e26dc",
+      "title": "Dean list Certification",
+      "meta": "Rajarata University of Sri lanka | Issued: 2019",
+      "pdfUrl": "/uploads/certs/cert_pdf_1784925246183.pdf",
+      "pdfName": "Dean list certificate 25-Jul-2026 01-47-21.pdf",
+      "previewUrl": null,
+      "updatedAt": "2026-07-24T20:34:06.189Z"
+    },
+    {
+      "id": "818192cb-4047-4909-845a-e0b91cb8dd6d",
+      "title": "ISTQB Certified Tester Foundation Level (CTFL) v4.0",
+      "meta": "ISTQB® - International Software Testing Qualifications Board | Issued: Jan 2026 | Credential ID: SL-CTFL-2601-7351",
+      "pdfUrl": "/uploads/certs/cert_pdf_1784907582210.pdf",
+      "pdfName": "ISTQBCertificate (1).pdf",
+      "previewUrl": null,
+      "updatedAt": "2026-07-24T15:39:42.235Z"
+    }
+  ]
+}

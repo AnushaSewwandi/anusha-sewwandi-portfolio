@@ -1,0 +1,14 @@
+node_modules/
+.env
+
+# Local duplicates / source files (site uses data/uploads instead)
+Anusha_Sewwandi_QA_CV.pdf
+ISTQBCertificate*.pdf
+*certificate*.pdf
+*Certificate*.pdf
+Diploma in English*.pdf
+IMG-*.jpg
+IMG-*.jpeg
+IMG-*.png
+anusha-photo.jpg
+anusha-photo.png

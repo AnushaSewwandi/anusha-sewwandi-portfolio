@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Anusha Portfolio</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div id="login-view" class="panel login-panel">
+    <h1>Portfolio Admin</h1>
+    <p class="muted">Log in to update your CV and certifications.</p>
+    <form id="login-form">
+      <label>Username<input type="text" name="username" required autocomplete="username" /></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password" /></label>
+      <button type="submit" class="btn primary">Log in</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </div>
+
+  <div id="dashboard" class="dashboard" hidden>
+    <header class="topbar">
+      <div>
+        <h1>Manage content</h1>
+        <p class="muted">Signed in as <span id="who"></span></p>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn ghost" href="/" target="_blank">View website</a>
+        <button type="button" id="logout-btn" class="btn">Log out</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>CV (PDF)</h2>
+      <p class="muted">Upload a new PDF to replace the downloadable CV on your site.</p>
+      <div id="cv-status" class="status-box">Loading…</div>
+      <form id="cv-form" class="row-form">
+        <input type="file" name="cv" accept="application/pdf,.pdf" required />
+        <button type="submit" class="btn primary">Upload CV</button>
+      </form>
+      <p id="cv-msg" class="msg" hidden></p>
+    </section>
+
+    <section class="panel">
+      <h2>Certifications</h2>
+      <p class="muted">Upload a certificate <strong>PDF</strong>. Visitors can click it to preview the PDF on the website. Optional cover image for the card.</p>
+
+      <form id="cert-form" class="stack-form">
+        <input type="hidden" name="id" id="cert-id" />
+        <label>Title<input type="text" name="title" id="cert-title" required placeholder="ISTQB® Certified Tester — Foundation Level" /></label>
+        <label>Details / meta<input type="text" name="meta" id="cert-meta" placeholder="Issuer · Date · Certificate number" /></label>
+        <label>Certificate PDF<input type="file" name="pdf" id="cert-pdf" accept="application/pdf,.pdf" /></label>
+        <label>Cover image (optional)<input type="file" name="preview" id="cert-preview" accept="image/*" /></label>
+        <div class="row-form">
+          <button type="submit" class="btn primary" id="cert-submit">Add certification</button>
+          <button type="button" class="btn ghost" id="cert-cancel" hidden>Cancel edit</button>
+        </div>
+        <p id="cert-msg" class="msg" hidden></p>
+      </form>
+
+      <div id="cert-list" class="cert-list"></div>
+    </section>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
