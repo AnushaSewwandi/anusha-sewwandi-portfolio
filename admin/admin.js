@@ -17,6 +17,12 @@ const certPdf = document.getElementById("cert-pdf");
 const certPreview = document.getElementById("cert-preview");
 const certSubmit = document.getElementById("cert-submit");
 const certCancel = document.getElementById("cert-cancel");
+const analyticsList = document.getElementById("analytics-list");
+const downloadList = document.getElementById("download-list");
+const refreshAnalyticsBtn = document.getElementById("refresh-analytics");
+const statVisits = document.getElementById("stat-visits");
+const statDownloads = document.getElementById("stat-downloads");
+const statUnique = document.getElementById("stat-unique");
 
 async function api(url, options = {}) {
   const res = await fetch(url, { credentials: "include", ...options });
@@ -52,6 +58,50 @@ function escapeHtml(str) {
 
 function escapeAttr(str) {
   return escapeHtml(str).replaceAll("'", "&#39;");
+}
+
+async function refreshAnalytics() {
+  const data = await api("/api/analytics");
+  const totals = data.totals || {};
+  statVisits.textContent = String(totals.visits ?? 0);
+  statDownloads.textContent = String(totals.downloads ?? 0);
+  statUnique.textContent = String(totals.uniqueVisitors ?? 0);
+  if (downloadList) downloadList.hidden = true;
+
+  const recent = data.recent || [];
+  if (!analyticsList) return;
+  if (!recent.length) {
+    analyticsList.innerHTML = `<p class="muted">No visits yet. Open the portfolio, then click Refresh activity.</p>`;
+    return;
+  }
+
+  analyticsList.innerHTML = recent
+    .map((e) => {
+      const isDownload = e.type === "cv_download";
+      const label = isDownload ? "CV download" : e.isAdmin ? "Your visit" : "Visit";
+      const badgeClass = isDownload ? "download" : "visit";
+      const when = new Date(e.at).toLocaleString();
+      const who = e.name || e.who || (e.isAdmin ? "You (admin test)" : "Anonymous visitor");
+      const details = [
+        e.email || null,
+        e.company || null,
+        e.location || "Unknown location",
+        `${e.device || "Device"} · ${e.browser || "Browser"}`,
+        `From ${e.referrerHost || "Direct"}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return `
+      <article class="activity-item">
+        <span class="activity-badge ${badgeClass}">${label}</span>
+        <div>
+          <h3>${escapeHtml(who)}</h3>
+          <p>${escapeHtml(details)}</p>
+        </div>
+        <span class="activity-time">${escapeHtml(when)}</span>
+      </article>`;
+    })
+    .join("");
 }
 
 async function refreshContent() {
@@ -118,9 +168,18 @@ loginForm.addEventListener("submit", async (e) => {
     });
     setAuthed(data.username);
     await refreshContent();
+    await refreshAnalytics();
   } catch (err) {
     loginError.hidden = false;
     loginError.textContent = err.message;
+  }
+});
+
+refreshAnalyticsBtn.addEventListener("click", async () => {
+  try {
+    await refreshAnalytics();
+  } catch (err) {
+    analyticsList.innerHTML = `<p class="error">${escapeHtml(err.message)}</p>`;
   }
 });
 
@@ -208,6 +267,7 @@ certList.addEventListener("click", async (e) => {
     if (me.authenticated) {
       setAuthed(me.username);
       await refreshContent();
+      await refreshAnalytics();
     } else {
       setLoggedOut();
     }

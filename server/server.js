@@ -5,11 +5,13 @@ const session = require("express-session");
 const multer = require("multer");
 const bcrypt = require("bcryptjs");
 const { v4: uuidv4 } = require("uuid");
+const { createTracker } = require("./tracking");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const ROOT = path.join(__dirname, "..");
 const DATA_DIR = path.join(ROOT, "data");
 const CONTENT_FILE = path.join(DATA_DIR, "content.json");
+const EVENTS_FILE = path.join(DATA_DIR, "events.json");
 const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 const CV_DIR = path.join(UPLOADS_DIR, "cv");
 const CERTS_DIR = path.join(UPLOADS_DIR, "certs");
@@ -17,6 +19,8 @@ const CERTS_DIR = path.join(UPLOADS_DIR, "certs");
 [DATA_DIR, UPLOADS_DIR, CV_DIR, CERTS_DIR].forEach((dir) => {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 });
+
+const tracker = createTracker({ eventsFile: EVENTS_FILE });
 
 const PORT = Number(process.env.PORT || 3000);
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
@@ -45,7 +49,8 @@ function requireAuth(req, res, next) {
 }
 
 const app = express();
-app.use(express.json());
+// text/plain included so navigator.sendBeacon JSON payloads are parsed reliably
+app.use(express.json({ type: ["application/json", "text/plain"] }));
 app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
@@ -178,6 +183,21 @@ app.get("/api/me", (req, res) => {
 app.get("/api/content", (_req, res) => {
   const content = readContent();
   res.json(content);
+});
+
+// -------- Visitor tracking --------
+app.post("/api/track", async (req, res) => {
+  try {
+    const result = await tracker.track(req, req.body || {});
+    res.json(result);
+  } catch (err) {
+    console.error("Track error:", err);
+    res.json({ ok: false });
+  }
+});
+
+app.get("/api/analytics", requireAuth, (_req, res) => {
+  res.json(tracker.getAnalytics());
 });
 
 // -------- CV management --------

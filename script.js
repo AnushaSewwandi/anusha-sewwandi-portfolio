@@ -243,6 +243,57 @@
 
   observeReveals();
 
+  /* Visitor + CV download tracking (no popup — download stays one click) */
+  const getVisitorId = () => {
+    try {
+      let id = sessionStorage.getItem("visitorId");
+      if (!id) {
+        id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem("visitorId", id);
+      }
+      return id;
+    } catch {
+      return `anon-${Date.now().toString(36)}`;
+    }
+  };
+
+  const trackEvent = (type) => {
+    const payload = JSON.stringify({
+      type,
+      visitorId: getVisitorId(),
+      path: window.location.pathname + window.location.search,
+      referrer: document.referrer || "",
+    });
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: "application/json" });
+        navigator.sendBeacon("/api/track", blob);
+        return;
+      }
+    } catch (_) {}
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  };
+
+  // One page-view ping per browser tab session
+  try {
+    if (!sessionStorage.getItem("visitTracked")) {
+      sessionStorage.setItem("visitTracked", "1");
+      trackEvent("page_view");
+    }
+  } catch {
+    trackEvent("page_view");
+  }
+
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest(".js-cv-link");
+    if (link) trackEvent("cv_download");
+  });
+
   fetch("/api/content")
     .then((r) => r.json())
     .then(applyContent)

@@ -31,6 +31,21 @@
     </header>
 
     <section class="panel">
+      <h2>Visitors &amp; CV downloads</h2>
+      <p class="muted">Tracks visits and CV clicks with location, device, and where they came from. Click <strong>Refresh activity</strong> after testing.</p>
+      <div class="stats-grid" id="analytics-stats">
+        <div class="stat-card"><span class="stat-label">Visits</span><strong id="stat-visits">—</strong></div>
+        <div class="stat-card"><span class="stat-label">CV downloads</span><strong id="stat-downloads">—</strong></div>
+        <div class="stat-card"><span class="stat-label">Unique visitors</span><strong id="stat-unique">—</strong></div>
+      </div>
+      <div class="row-form" style="margin-top: 0.75rem;">
+        <button type="button" id="refresh-analytics" class="btn ghost">Refresh activity</button>
+      </div>
+      <div id="download-list" class="activity-list" hidden></div>
+      <div id="analytics-list" class="activity-list">Loading…</div>
+    </section>
+
+    <section class="panel">
       <h2>CV (PDF)</h2>
       <p class="muted">Upload a new PDF to replace the downloadable CV on your site.</p>
       <div id="cv-status" class="status-box">Loading…</div>
